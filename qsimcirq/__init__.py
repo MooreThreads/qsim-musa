@@ -37,6 +37,8 @@ def _load_qsim_gpu():
         qsim_gpu = importlib.import_module("qsimcirq.qsim_cuda")
     elif instr == 3:
         qsim_gpu = importlib.import_module("qsimcirq.qsim_hip")
+    elif instr == 4:
+        qsim_gpu = importlib.import_module("qsimcirq.qsim_musa")
     else:
         qsim_gpu = None
     return qsim_gpu

@@ -13,6 +13,9 @@ CUSTATEVECEX_TARGETS := $(CUSTATEVECEX_TARGETS:%custatevecex.cu=%custatevecex.x)
 HIP_TARGETS = $(shell find . -maxdepth 1 -name '*cuda.cu')
 HIP_TARGETS := $(HIP_TARGETS:%cuda.cu=%hip.x)
 
+MUSA_TARGETS = $(shell find . -maxdepth 1 -name '*cuda.cu')
+MUSA_TARGETS := $(MUSA_TARGETS:%cuda.cu=%musa.x)
+
 .PHONY: qsim
 qsim: $(CXX_TARGETS)
 
@@ -28,6 +31,9 @@ qsim-custatevecex: $(CUSTATEVECEX_TARGETS)
 .PHONY: qsim-hip
 qsim-hip: $(HIP_TARGETS)
 
+.PHONY: qsim-musa
+qsim-musa: $(MUSA_TARGETS)
+
 %.x: %.cc
 	$(CXX) -o ./$@ $< $(CXXFLAGS) $(ARCHFLAGS)
 
@@ -42,6 +48,9 @@ qsim-hip: $(HIP_TARGETS)
 
 %hip.x: %cuda.cu
 	$(HIPCC) -o ./$@ $< $(HIPCCFLAGS)
+
+%musa.x: %cuda.cu
+	$(MCC) -mtgpu -o ./$@ $< $(MCCFLAGS) -I$(MUSA_HOME)/include -L$(MUSA_HOME)/lib -lmusart -lmusa
 
 .PHONY: clean
 clean:

@@ -77,7 +77,11 @@ class CMakeBuild(build_ext):
             "-DPYTHON_INCLUDE_DIR=" + python_include_dir,
         ]
 
-        if shutil.which("nvcc") is not None:
+        if shutil.which("mcc") is not None:
+            cmake_args += [
+                "-DMUSA_PATH=" + os.environ.get("MUSA_HOME", "/usr/local/musa"),
+            ]
+        elif shutil.which("nvcc") is not None:
             cmake_args += [
                 "-DCMAKE_CUDA_COMPILER=nvcc",
             ]
@@ -148,6 +152,7 @@ setup(
         CMakeExtension("qsimcirq/qsim_custatevecex"),
         CMakeExtension("qsimcirq/qsim_decide"),
         CMakeExtension("qsimcirq/qsim_hip"),
+        CMakeExtension("qsimcirq/qsim_musa"),
     ],
     cmdclass={"build_ext": CMakeBuild},
 )

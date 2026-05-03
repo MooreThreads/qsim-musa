@@ -40,15 +40,21 @@ if(CMAKE_CUDA_COMPILER)
                    "${CMAKE_CUDA_COMPILER} ${CMAKE_CUDA_COMPILER_VERSION}")
 else()
     message(STATUS "${MSG_PREFIX} did not find CUDA compiler")
-    # Did not find the CUDA framewwork, so check for the HIP as an alternative.
-    execute_process(COMMAND which hipcc
-                    OUTPUT_VARIABLE has_hipcc
+    execute_process(COMMAND which mcc
+                    OUTPUT_VARIABLE has_mcc
                     OUTPUT_STRIP_TRAILING_WHITESPACE)
-    if(has_hipcc)
-        message(STATUS "${MSG_PREFIX} found hipcc")
-        project(qsim LANGUAGES CXX HIP)
+    if(has_mcc)
+        message(STATUS "${MSG_PREFIX} found mcc (MUSA compiler)")
     else()
-        message(STATUS "${MSG_PREFIX} did not find hipcc")
+        execute_process(COMMAND which hipcc
+                        OUTPUT_VARIABLE has_hipcc
+                        OUTPUT_STRIP_TRAILING_WHITESPACE)
+        if(has_hipcc)
+            message(STATUS "${MSG_PREFIX} found hipcc")
+            project(qsim LANGUAGES CXX HIP)
+        else()
+            message(STATUS "${MSG_PREFIX} did not find hipcc or mcc")
+        endif()
     endif()
 endif()
 
@@ -97,6 +103,8 @@ if(NOT CMAKE_APPLE_SILICON_PROCESSOR)
             add_subdirectory(pybind_interface/custatevec)
             add_subdirectory(pybind_interface/custatevecex)
         endif()
+    elseif(has_mcc)
+        add_subdirectory(pybind_interface/musa)
     elseif(has_hipcc)
         add_subdirectory(pybind_interface/hip)
     endif()

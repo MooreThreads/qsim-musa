@@ -54,6 +54,9 @@ CUSTATEVECEX_TARGETS := $(CUSTATEVECEX_FILES:%custatevecex_test.cu=%custatevecex
 HIP_FILES := $(wildcard *cuda_test.cu)
 HIP_TARGETS := $(HIP_FILES:%cuda_test.cu=%hip_test.x)
 
+MUSA_FILES := $(wildcard *cuda_test.cu)
+MUSA_TARGETS := $(MUSA_FILES:%cuda_test.cu=%musa_test.x)
+
 GTEST_DIR := $(CURDIR)/googletest/googletest
 GMOCK_DIR := $(CURDIR)/googletest/googlemock
 
@@ -75,6 +78,9 @@ custatevecex-tests: $(CUSTATEVECEX_TARGETS)
 
 .PHONY: hip-tests
 hip-tests: $(HIP_TARGETS)
+
+.PHONY: musa-tests
+musa-tests: $(MUSA_TARGETS)
 
 .PHONY: run-cxx-tests
 run-cxx-tests: | $(GTEST_DIR)/build cxx-tests
@@ -100,6 +106,10 @@ run-custatevecex-mpi-tests: | $(GTEST_DIR)/build custatevecex-tests
 run-hip-tests: | $(GTEST_DIR)/build hip-tests
 	for exe in $(HIP_TARGETS); do if ! ./$$exe; then exit 1; fi; done
 
+.PHONY: run-musa-tests
+run-musa-tests: | $(GTEST_DIR)/build musa-tests
+	for exe in $(MUSA_TARGETS); do if ! ./$$exe; then exit 1; fi; done
+
 $(GTEST_DIR)/build:
 	-git submodule update --init --recursive googletest
 	mkdir -p $(GTEST_DIR)/build
@@ -120,6 +130,9 @@ $(GTEST_DIR)/build:
 
 %hip_test.x: %cuda_test.cu $(GTEST_DIR)/build
 	$(HIPCC) -o ./$@ $< $(TESTFLAGS) $(HIPCCFLAGS)
+
+%musa_test.x: %cuda_test.cu $(GTEST_DIR)/build
+	$(MCC) -mtgpu -o ./$@ $< $(TESTFLAGS) $(MCCFLAGS) -I$(MUSA_HOME)/include -L$(MUSA_HOME)/lib -lmusart -lmusa
 
 .PHONY: clean
 clean:

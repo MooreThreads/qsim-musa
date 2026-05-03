@@ -37,14 +37,17 @@ PYTESTFLAGS ?= -n auto -v
 CXX ?= g++
 NVCC ?= nvcc
 HIPCC ?= hipcc
+MCC ?= mcc
 
 BASE_CXXFLAGS := -std=c++17
 BASE_NVCCFLAGS := -std c++17 -Wno-deprecated-gpu-targets
 BASE_HIPCCFLAGS :=
+BASE_MCCFLAGS := -std=c++17
 
 CXXFLAGS := $(BASE_CXXFLAGS) $(CXXFLAGS)
 NVCCFLAGS := $(BASE_NVCCFLAGS) $(NVCCFLAGS)
 HIPCCFLAGS := $(BASE_HIPCCFLAGS) $(HIPCCFLAGS)
+MCCFLAGS := $(BASE_MCCFLAGS) $(MCCFLAGS)
 
 # GCC 15 and Binutils 2.45+ generate SFrame stack unwinding info. The current
 # SFrame only supports a subset of x86_64 registers. When GCC optimizes AVX*
@@ -91,6 +94,16 @@ ifneq (,$(CUDAARCHS))
 else
     NVCCFLAGS += -arch=native
 endif
+
+# Determine whether we can include MUSA support (MooreThreads GPU).
+# Check for mcc before nvcc so MUSA takes priority on MUSA systems.
+ifneq (,$(shell which $(MCC)))
+    MUSA_HOME ?= /usr/local/musa
+    MCCFLAGS += --cuda-gpu-arch=mp_31
+    TARGETS += qsim-musa
+    TESTS += run-musa-tests
+    CXXFLAGS += -I$(MUSA_HOME)/include -L$(MUSA_HOME)/lib
+else
 
 # Determine whether we can include CUDA and cuStateVec support. We build for
 # CUDA if (i) we find $NVCC or (ii) $CUDA_PATH is set. For cuStateVec, there's
@@ -139,6 +152,8 @@ ifneq (,$(strip $(CUQUANTUM_ROOT)))
     endif
 endif
 
+endif  # end of MUSA else block
+
 # Export all vars to subprocesses without having to export them individually.
 .EXPORT_ALL_VARIABLES:
 
@@ -167,6 +182,10 @@ qsim-custatevecex: | check-cuquantum-root-set
 qsim-hip:
 	$(MAKE) -C apps/ qsim-hip
 
+.PHONY: qsim-musa
+qsim-musa:
+	$(MAKE) -C apps/ qsim-musa
+
 .PHONY: pybind
 pybind:
 	$(MAKE) -C pybind_interface/ pybind
@@ -191,6 +210,10 @@ custatevecex-tests: | check-cuquantum-root-set
 hip-tests:
 	$(MAKE) -C tests/ hip-tests
 
+.PHONY: musa-tests
+musa-tests:
+	$(MAKE) -C tests/ musa-tests
+
 .PHONY: run-cxx-tests
 run-cxx-tests: cxx-tests
 	$(MAKE) -C tests/ run-cxx-tests
@@ -214,6 +237,10 @@ run-custatevecex-mpi-tests: custatevecex-tests
 .PHONY: run-hip-tests
 run-hip-tests: hip-tests
 	$(MAKE) -C tests/ run-hip-tests
+
+.PHONY: run-musa-tests
+run-musa-tests: musa-tests
+	$(MAKE) -C tests/ run-musa-tests
 
 PYTESTS := $(wildcard qsimcirq_tests/*_test.py)
 

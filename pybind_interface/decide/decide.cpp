@@ -61,7 +61,7 @@ int detect_instructions() {
 }
 
 enum GPUCapabilities {
-    CUDA = 0, CUSTATEVEC = 1, CUSTATEVECEX = 2, HIP = 3, NO_GPU = 10,
+    CUDA = 0, CUSTATEVEC = 1, CUSTATEVECEX = 2, HIP = 3, MUSA = 4, NO_GPU = 10,
     NO_CUSTATEVEC = 11, NO_CUSTATEVECEX = 12 };
 
 // For now, GPU detection is performed at compile time, as our wheels are
@@ -72,6 +72,8 @@ enum GPUCapabilities {
 int detect_gpu() {
   #ifdef __NVCC__
   GPUCapabilities gpu = CUDA;
+  #elif defined(__MUSACC__)
+  GPUCapabilities gpu = MUSA;
   #elif __HIP__
   GPUCapabilities gpu = HIP;
   #else

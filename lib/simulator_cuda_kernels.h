@@ -18,6 +18,10 @@
 #ifdef __NVCC__
   #include <cuda.h>
   #include <cuda_runtime.h>
+#elif defined(__MUSACC__)
+  #include <musa.h>
+  #include <musa_runtime.h>
+  #include "cuda2musa.h"
 #elif __HIP__
   #include <hip/hip_runtime.h>
   #include "cuda2hip.h"
